@@ -6,8 +6,8 @@
 <title>Takla Ibrahim</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--ink:#14201b;--mut:#66736d;--line:#e1e6e3;--acc:#0f766e;--acc-ink:#fff;--acc2:#e3f3ef;--red:#c2410c;--redbg:#fdece3;--amb:#a16207;--ambbg:#fcf3dc;--grn:#15803d;--grnbg:#e5f5ea;--blu:#1d4ed8;--blubg:#e8eefc;--sh:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04)}
-html.dark{--bg:#0e1513;--card:#17211e;--ink:#e7efec;--mut:#93a39c;--line:#27342f;--acc:#2dd4bf;--acc-ink:#04201c;--acc2:#12302b;--red:#fb923c;--redbg:#3a2015;--amb:#fbbf24;--ambbg:#33280f;--grn:#4ade80;--grnbg:#12301d;--blu:#93b4ff;--blubg:#18233f;--sh:none}
+:root{--bg:#f1f4f9;--card:#fff;--ink:#0a1a33;--mut:#55647c;--line:#e0e6ef;--acc:#0d3b8c;--acc-ink:#fff;--acc2:#dce7f8;--red:#dc2626;--redbg:#fee2e2;--amb:#a16207;--ambbg:#fcf3dc;--grn:#15803d;--grnbg:#e5f5ea;--blu:#1d4ed8;--blubg:#e8eefc;--sh:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04)}
+html.dark{--bg:#071226;--card:#0f1c33;--ink:#e6edf8;--mut:#9babc4;--line:#213153;--acc:#8db8ff;--acc-ink:#04122b;--acc2:#16305c;--red:#f87171;--redbg:#3b1717;--amb:#fbbf24;--ambbg:#33280f;--grn:#4ade80;--grnbg:#12301d;--blu:#93b4ff;--blubg:#18233f;--sh:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;font-size:15px}
 body{padding-bottom:104px;overflow-x:hidden}
@@ -106,8 +106,8 @@ tr:last-child td{border-bottom:0}
 #toast.on{display:block;animation:snk .2s}@keyframes snk{from{opacity:0;transform:translateY(12px)}}
 
 /* ---------- Material 3 components ---------- */
-:root{--sc:#e9efec;--sch:#dfe7e3;--on-sv:#3f4945;--inv:#2d3230;--inv-on:#eff1ef;--inv-pri:#80d5c8;--scrim:rgba(0,0,0,.32)}
-html.dark{--sc:#1f2b27;--sch:#2a3833;--on-sv:#bfc9c4;--inv:#dee4e1;--inv-on:#2b322f;--inv-pri:#006a60;--scrim:rgba(0,0,0,.5)}
+:root{--sc:#ecf1f8;--sch:#e3eaf5;--on-sv:#3f4a5c;--inv:#0a1a33;--inv-on:#fff;--inv-pri:#8db8ff;--scrim:rgba(0,0,0,.32)}
+html.dark{--sc:#152440;--sch:#1b2d4f;--on-sv:#b9c5d8;--inv:#e6edf8;--inv-on:#071226;--inv-pri:#0d3b8c;--scrim:rgba(0,0,0,.5)}
 .mdd-scrim{position:fixed;inset:0;z-index:80;background:var(--scrim);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
 .mdd-scrim.on{opacity:1}
 .mdd{background:var(--sc);color:var(--ink);border-radius:28px;padding:24px;width:calc(100% - 48px);max-width:400px;max-height:calc(100vh - 48px);overflow:auto;box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);transform:scale(.92);transition:transform .18s}
@@ -238,7 +238,7 @@ body.nocost .cost{display:none!important}
 .hm-date{color:var(--mut);font-size:16px;margin-top:6px}
 .hm-time small{font-size:22px;font-weight:500;margin-inline-start:8px;color:var(--mut)}
 .hm-time{font-size:56px;font-weight:300;margin-top:14px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-.btn.hm-add{width:100%;max-width:420px;min-height:72px;border-radius:999px;font-size:21px;font-weight:700;margin-top:36px;box-shadow:0 8px 22px rgba(15,118,110,.28)}
+.btn.hm-add{width:100%;max-width:420px;min-height:72px;border-radius:999px;font-size:21px;font-weight:700;margin-top:36px;box-shadow:0 8px 22px rgba(13,59,140,.28)}
 .hm-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 .hm-op{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px;border:1.5px solid var(--line);border-radius:24px;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
 .hm-op .e{font-size:40px;line-height:1}.hm-op b{font-size:19px}
@@ -253,7 +253,7 @@ body.nocost .cost{display:none!important}
 .ivt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ivt b{font-size:18px;letter-spacing:.3px}
 .ivn{margin-top:4px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ivf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.ivf>b{margin-inline-end:auto;font-size:16px}
-.ivimg{background:#e9edf1;border-radius:16px;padding:12px;display:flex;justify-content:center}
+.ivimg{background:#ecf1f8;border-radius:16px;padding:12px;display:flex;justify-content:center}
 .rcimg{display:block;width:100%;max-width:320px;height:auto;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .phs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .pht{position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--line);cursor:pointer}
@@ -261,7 +261,7 @@ body.nocost .cost{display:none!important}
 .pht .x{position:absolute;top:4px;inset-inline-end:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1;padding:0}
 .phv{padding:0!important;overflow:auto;max-height:75vh}.phv img{display:block;width:100%;height:auto}.phv img.z{width:230%;max-width:none}
 /* ---- shared look with the other apps: big title + green dot, gear, pill tab bar under the header ---- */
-:root{--dot:#16a34a;--outline:#79868f}html.dark{--dot:#3ddc97;--outline:#8a98ab}
+:root{--dot:#2f7cf6;--outline:#76849a}html.dark{--dot:#5aa0ff;--outline:#8796ad}
 #top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:env(safe-area-inset-top)}
 #top header{position:static;padding:14px 16px 8px;min-height:72px;gap:10px;max-width:none}
 #nav{position:relative!important;inset:auto!important;margin:6px 14px 14px!important;max-width:none!important}
@@ -271,6 +271,10 @@ body.nocost .cost{display:none!important}
 body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]),textarea{min-height:54px;border-color:var(--outline);border-radius:8px;background:transparent}
 .selbtn,.dtbtn{min-height:54px;border-color:var(--outline);border-radius:8px;background:transparent}
+
+/* ---- CheckBook look (navy family) — shared by every app ---- */
+#nav button.on,.mk-tab.on{background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:var(--mk-pill-on)}
+#top header h1,#ttl{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
 </style>
 <script id="mk-cfg">window.MKCFG={vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
@@ -285,9 +289,9 @@ if(en){delete MKCFG.text;MKCFG.choose='Choose…';document.documentElement.lang=
 <!-- mkit:start · Mina's shared Material kit (same block in every app; only MKCFG changes) -->
 <style id="mk-css">
 /* ---------- shared tokens (each app maps them to its own variables in MKCFG.vars) ---------- */
-:root{--mk-ease:cubic-bezier(.2,.8,.2,1);--mk-pop:0 2px 6px 2px rgba(15,23,42,.14),0 8px 24px rgba(15,23,42,.18),0 1px 2px rgba(15,23,42,.25);
- --mk-pill-shadow:0 10px 22px rgba(15,23,42,.16),0 3px 7px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.9);--mk-pill-on:0 4px 10px rgba(15,23,42,.35);
- --mk-fab-shadow:0 10px 22px rgba(15,23,42,.28),0 3px 7px rgba(15,23,42,.18)}
+:root{--mk-ease:cubic-bezier(.2,.8,.2,1);--mk-pop:0 2px 6px 2px rgba(10,26,51,.14),0 8px 24px rgba(10,26,51,.18),0 1px 2px rgba(10,26,51,.25);
+ --mk-pill-shadow:0 10px 22px rgba(10,26,51,.16),0 3px 7px rgba(10,26,51,.10),inset 0 1px 0 rgba(255,255,255,.9);--mk-pill-on:0 4px 10px rgba(10,26,51,.35);
+ --mk-fab-shadow:0 10px 22px rgba(10,26,51,.28),0 3px 7px rgba(10,26,51,.18)}
 :root.mk-dark{--mk-pop:0 2px 6px 2px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.6);
  --mk-pill-shadow:0 12px 24px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);--mk-pill-on:0 4px 12px rgba(0,0,0,.55);--mk-fab-shadow:0 10px 24px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.45)}
 
@@ -877,7 +881,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
   function colors() {
     var vars = (window.MKCFG && MKCFG.vars) || {}, cs = getComputedStyle(D.body), g = function (n, d) { var v = n && cs.getPropertyValue(n).trim(); return v || d; };
     var dark = (function () { var b = cs.backgroundColor.match(/\d+/g); return b ? (b[0] * .3 + b[1] * .59 + b[2] * .11) < 110 : false; })();
-    var acc = g(vars.acc || '--accent', g('--acc', '#0f766e'));
+    var acc = g(vars.acc || '--accent', g('--acc', '#0d3b8c'));
     el.style.cssText = '--fb-acc:' + acc + ';--fb-on:' + g(vars.on, '#fff') + ';--fb-ink:' + (dark ? '#e8eef7' : '#0f172a') + ';--fb-mute:' + (dark ? '#9aa7b8' : '#5b6b80') + ';--fb-line:' + (dark ? '#2b3a52' : '#d9e0e8') + ';--fb-card:' + (dark ? '#131c2e' : '#fff') + ';--fb-tint:' + (dark ? 'rgba(255,255,255,.08)' : 'rgba(15,118,110,.10)');
   }
   function draw() {

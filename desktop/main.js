@@ -14,7 +14,7 @@ function open() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 380, minHeight: 560,
     title: 'Takla Ibrahim', icon: path.join(ROOT, 'icon-512.png'),
-    backgroundColor: '#f3f5f4', autoHideMenuBar: true, show: false,
+    backgroundColor: '#f1f4f9', autoHideMenuBar: true, show: false,
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });

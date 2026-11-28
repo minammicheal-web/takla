@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
         LinearLayout v = new LinearLayout(this);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
-        v.setBackgroundColor(Color.rgb(14, 21, 19));
+        v.setBackgroundColor(Color.rgb(7, 18, 38));
         v.setClickable(true);
         TextView t = new TextView(this);
         t.setText(L("Takla Ibrahim مقفول", "Takla Ibrahim is locked"));
@@ -249,7 +249,7 @@ public class MainActivity extends Activity {
         v.addView(t);
         lockMsg = new TextView(this);
         lockMsg.setText(L("استخدم البصمة أو قفل الشاشة للفتح.", "Use your fingerprint or screen lock to open."));
-        lockMsg.setTextColor(Color.rgb(160, 178, 170));
+        lockMsg.setTextColor(Color.rgb(155, 171, 196));
         lockMsg.setTextSize(15);
         lockMsg.setGravity(Gravity.CENTER);
         lockMsg.setPadding(48, 24, 48, 40);
@@ -259,9 +259,9 @@ public class MainActivity extends Activity {
         b.setAllCaps(false);
         b.setTextSize(17);
         b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        b.setTextColor(Color.rgb(4, 32, 28));
+        b.setTextColor(Color.rgb(4, 18, 43));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(45, 212, 191));
+        bg.setColor(Color.rgb(141, 184, 255));
         bg.setCornerRadius(dp(28));
         b.setBackground(bg);
         b.setStateListAnimator(null);
@@ -383,7 +383,7 @@ public class MainActivity extends Activity {
     }
 
     private void applyBars(boolean dark) {
-        int c = dark ? Color.rgb(14, 21, 19) : Color.rgb(243, 245, 244);
+        int c = dark ? Color.rgb(7, 18, 38) : Color.rgb(241, 244, 249);
         getWindow().setStatusBarColor(c);
         getWindow().setNavigationBarColor(c);
         View d = getWindow().getDecorView();
