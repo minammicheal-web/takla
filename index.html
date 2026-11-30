@@ -29,8 +29,8 @@ nav button,.btn,.tbtn,.ib,.icb,.vchip,.seg button,.selbtn,.dtbtn,.x,.lnk{positio
 .rpl{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);pointer-events:none;animation:rpl .55s ease-out forwards}
 @keyframes rpl{to{transform:scale(1);opacity:0}}
 /* page change */
-.page.on.in-l{animation:inL .26s cubic-bezier(.2,0,0,1)}.page.on.in-r{animation:inR .26s cubic-bezier(.2,0,0,1)}
-@keyframes inL{from{opacity:.3;transform:translateX(-40px)}}@keyframes inR{from{opacity:.3;transform:translateX(40px)}}
+.page.on.in-l{animation:inL .32s cubic-bezier(.2,.8,.2,1)}.page.on.in-r{animation:inR .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes inL{from{opacity:0;transform:translateX(-44px)}}@keyframes inR{from{opacity:0;transform:translateX(44px)}}
 .bdg{position:absolute;top:1px;right:calc(50% - 24px);z-index:2;background:var(--red);color:#fff;border-radius:10px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
 .page{display:none}.page.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
@@ -276,7 +276,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
 #nav button.on,.mk-tab.on{background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:var(--mk-pill-on)}
 #top header h1,#ttl{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
 </style>
-<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'takla'},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
+<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'takla',isMore:()=>!!window.__isMore},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
  closers:[{sel:'.acbox',open:el=>el.style.display==='block',close:el=>{el.style.display='none'},keep:'.ac'}],
  title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bHome,#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
@@ -1732,6 +1732,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
   </div>
   <div id="hList"></div>
 </section>
+<section class="page" id="pg-more"><style>#moreBox .mkx-ic svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><div id="moreBox"></div></section>
 </main>
 
 
@@ -1824,6 +1825,10 @@ const I18N = `ج.م|EGP
 الموردين|Suppliers
 ابحث باسم المورد أو موبايله|Search by supplier name or phone
 📊 التقارير|📊 Reports
+التقارير|Reports
+جرد بالـ scan|Stock count
+العروض|Offers
+صوّر فاتورة المورد أو اختار صورة|Photograph the supplier invoice or pick a photo
 📋 جرد بالـ scan|📋 Stock count
 🏷 العروض|🏷 Offers
 راكد|Stale
@@ -3017,7 +3022,7 @@ function applyPerms() {
   TABS = ALLTABS.filter(p => vis[p] !== false);
   $$('#nav button').forEach(b => { const want = TABS.includes(b.dataset.p) ? '' : 'none'; if (b.style.display !== want) b.style.display = want; });
   const nc = !can('seeCost'); if (document.body.classList.contains('nocost') !== nc) document.body.classList.toggle('nocost', nc);
-  if (!TABS.includes(page)) go('home');
+  if (!isTop(page)) go('home');
   moveInd();
 }
 let lgU = null, lgPin = '';
@@ -3944,6 +3949,26 @@ const TITLES = { stock: 'المخزون', sell: 'بيع', buy: 'شراء بضا�
 let page = 'home';
 const ALLTABS = ['home', 'sell', 'buy', 'ret', 'sinv', 'pinv', 'plan', 'cust', 'sup', 'exp', 'hist', 'stock'];
 let TABS = ALLTABS.slice();
+/* top-level pages: every tab plus the More page */
+const isTop = p => p === 'more' || TABS.includes(p);
+/* order the screen swipe follows: the pages shown on the bottom bar, then More */
+function barSeq() {
+  const b = [...document.querySelectorAll('#nav button')], s = b.filter(t => !t.hasAttribute('data-mkx-more') && !t.hasAttribute('data-mkx-morebtn') && getComputedStyle(t).display !== 'none').map(t => t.dataset.p);
+  if (!s.includes('home')) s.unshift('home'); /* Home is the button in the top bar: the swipe starts there */
+  if (b.some(t => t.hasAttribute('data-mkx-morebtn'))) s.push('more'); return s;
+}
+/* a page kept in More sits where the More button is */
+function seqPos(p) { const s = barSeq(); let i = s.indexOf(p); if (i < 0 && isTop(p)) i = s.indexOf('more'); return i; }
+/* More: a normal page listing the pages that are not on the bottom bar */
+function renderMore() {
+  const t = [...document.querySelectorAll('#nav button[data-mkx-more]')].filter(b => b.style.display !== 'none').map(b => {
+    const ti = b.querySelector('.mk-ti'), sv = b.querySelector('svg'), tl = b.querySelector('.mk-tl');
+    const lab = tl ? tl.textContent : [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim();
+    const ic = ((window.MKCFG && MKCFG.icons) || {})[b.dataset.p];
+    return `<button type="button" class="mkx-tile" data-mp="${b.dataset.p}"><span class="mkx-ic" aria-hidden="true">${ic || (ti ? ti.innerHTML : sv ? sv.outerHTML : '')}</span><b>${esc(lab)}</b></button>`;
+  }).join('');
+  $('#moreBox').innerHTML = `<div class="mkx-grid" style="padding:0">${t}</div><button type="button" class="mkx-btn" style="width:100%;margin:14px 0 0" data-mbar="1">${EN ? 'Choose the bar buttons' : 'اختار زراير الشريط'}</button>`;
+}
 function moveInd() {
   const b = $(`#nav button[data-p="${page}"]`), n = $('#nav'); if (!b) return;
   const r = b.getBoundingClientRect(), nr = n.getBoundingClientRect();
@@ -3951,13 +3976,14 @@ function moveInd() {
 }
 window.addEventListener('resize', moveInd);
 function go(p) {
-  if (!TABS.includes(p)) p = 'home';
-  const from = TABS.indexOf(page), to = TABS.indexOf(p);
-  page = p;
+  if (!isTop(p)) p = 'home';
+  const from = seqPos(page), to = seqPos(p);
+  page = p; window.__isMore = p === 'more';
+  if (p === 'more') renderMore();
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   { const h = $('#bHome'); if (h.classList.contains('on') !== (p === 'home')) h.classList.toggle('on', p === 'home'); }
   $$('.page').forEach(s => { s.classList.toggle('on', s.id === 'pg-' + p); s.classList.remove('in-l', 'in-r'); s.style.transform = ''; });
-  if (from >= 0 && to >= 0 && from !== to) { const pg = $('#pg-' + p); void pg.offsetWidth; pg.classList.add(to > from ? 'in-l' : 'in-r'); }
+  if (from >= 0 && to >= 0 && from !== to) { const pg = $('#pg-' + p); void pg.offsetWidth; pg.classList.add((to > from) !== EN ? 'in-l' : 'in-r'); } /* next page comes in from the left in Arabic, from the right in English */
   moveInd(); hideSug();
   { const nb = $(`#nav button[data-p="${p}"]`), nv = $('#nav');
     if (nb && nv.scrollWidth > nv.clientWidth + 2) { const r = nb.getBoundingClientRect(), nr = nv.getBoundingClientRect();
@@ -3969,6 +3995,13 @@ function go(p) {
   window.scrollTo(0, 0);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
+/* More on the bottom bar opens the More page (not a pop-up); runs before the shared bar's own handler */
+window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mkx-morebtn]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); go('more'); }, true);
+$('#moreBox').addEventListener('click', e => {
+  const t = e.target.closest('[data-mp]'); if (t) { go(t.dataset.mp); return; }
+  if (e.target.closest('[data-mbar]') && window.MKX) { MKX.more(); setTimeout(() => { const x = document.querySelector('.mkx-pop:not([hidden]) [data-mkx=edit]'); if (x) x.click(); }, 0); }
+});
+new MutationObserver(() => { if (page === 'more') renderMore(); }).observe($('#nav'), { subtree: true, attributes: true, attributeFilter: ['data-mkx-more', 'style'] });
 const SUBW = /^(pharmacy|pharmacies|pharma|صيدلية|صيدليه|صيدليات)$/i, NAME_SUB = 'Pharmacy';
 function nmSplit(n) { const w = String(n).trim().split(/\s+/); if (w.length > 1 && SUBW.test(w[w.length - 1])) return [w.slice(0, -1).join(' '), w[w.length - 1]]; if (w.length > 1 && SUBW.test(w[0])) return [w.slice(1).join(' '), w[0]]; return [String(n).trim(), NAME_SUB]; }
 function setTitle() {
@@ -4009,12 +4042,12 @@ document.addEventListener('pointerdown', e => {
     if (!on) return;
     const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
     if (!mode) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) mode = 1; else if (Math.abs(dy) > 12) { on = false; reset(); return; } }
-    if (mode) { const i = TABS.indexOf(page), f = EN ? -dx : dx, edge = (f > 0 && i === TABS.length - 1) || (f < 0 && i === 0); pg.style.transform = `translateX(${dx * (edge ? .12 : .35)}px)`; }
+    if (mode) { const i = seqPos(page), f = EN ? -dx : dx, edge = (f > 0 && i === barSeq().length - 1) || (f < 0 && i === 0); pg.style.transform = `translateX(${dx * (edge ? .12 : .35)}px)`; }
   }, { passive: true });
   document.addEventListener('touchend', e => {
     if (!on) return; on = false; if (!mode) { reset(); return; }
-    const dx = e.changedTouches[0].clientX - sx, i = TABS.indexOf(page), nxt = (EN ? -dx : dx) > 0 ? i + 1 : i - 1;
-    if (Math.abs(dx) > 70 && nxt >= 0 && nxt < TABS.length) { reset(); go(TABS[nxt]); }
+    const dx = e.changedTouches[0].clientX - sx, sq = barSeq(), i = seqPos(page), nxt = (EN ? -dx : dx) > 0 ? i + 1 : i - 1;
+    if (Math.abs(dx) > 70 && nxt >= 0 && nxt < sq.length) { reset(); go(sq[nxt]); }
     else { pg.style.transition = 'transform .22s ease'; pg.style.transform = ''; setTimeout(() => { if (pg) pg.style.transition = ''; }, 240); }
   }, { passive: true });
   document.addEventListener('touchcancel', () => { on = false; reset(); }, { passive: true });
@@ -6152,5 +6185,297 @@ if(D.readyState==='complete')setTimeout(start,0);else window.addEventListener('l
 })();
 </script>
 <!-- mkx2:end -->
+<script id="mk-help">
+/* help content for this app: what each screen does (? button) and the FAQ page */
+(function(){
+const PH=(typeof APP_ACT!=='undefined'&&APP_ACT==='pharmacy');
+const B=(ar,en)=>({ar:ar,en:en});
+const IT=PH?B('الدوا','medicine'):B('الصنف','item');
+const S={
+ home:{t:B('الرئيسية','Home'),
+  d:B('اسم المحل والتاريخ، ومنها تبدأ أي عملية جديدة.','Your shop name and today\'s date. Start any new transaction from here.'),
+  s:[B('دوس <b>+ عملية جديدة</b> واختار: بيع، شراء، مرتجع أو مصروف.','Tap <b>+ New transaction</b> and choose: sell, buy, return or expense.'),
+     B('اتنقّل بين الصفحات من الشريط اللي تحت، أو اسحب الشاشة يمين وشمال.','Move between pages from the bottom bar, or swipe the screen left and right.'),
+     B('زرار البيت المدوّر فوق بيرجّعك هنا من أي صفحة.','The round house button at the top brings you back here from any page.')]},
+ sell:{t:B('بيع','Sell'),
+  d:B('تسجيل عملية بيع وطباعة أو إرسال الإيصال.','Record a sale and print or send the receipt.'),
+  s:[B('اكتب اسم الصنف أو الكود في خانة <b>الصنف</b>، أو اعمل scan للباركود.','Type the item name or code in <b>Item</b>, or scan its barcode.'),
+     PH?B('اختار الوحدة (علبة، شريط…) والكمية.','Choose the unit (box, strip…) and the quantity.'):B('اختار اللون والمقاس والكمية.','Choose the color, size and quantity.'),
+     B('دوس <b>إضافة للفاتورة</b>، وكرّر لباقي الأصناف.','Tap <b>Add to invoice</b>, and repeat for the other items.'),
+     B('اختار طريقة الدفع (كاش، فيزا، إنستاباي…). للبيع بالآجل اكتب اسم العميل واختار <b>آجل</b>.','Choose how the customer pays (cash, Visa, InstaPay…). For credit, type the customer name and choose <b>Credit</b>.'),
+     B('دوس <b>حفظ البيع</b>. المخزون بيتخصم لوحده.','Tap <b>Save sale</b>. Stock goes down by itself.')],
+  tips:[B('لو الصنف مش موجود دوس <b>سجّله في النواقص</b> عشان تطلبه.','If the item is out, tap <b>Add to shortages</b> so you remember to order it.')]},
+ buy:{t:B('شراء بضاعة','Buy goods'),
+  d:B('تسجيل فاتورة شراء من مورد: البضاعة بتدخل المخزون والتكلفة بتتحسب.','Record a supplier invoice: goods go into stock and their cost is recorded.'),
+  s:[B('اكتب بيانات المورد (كلها اختياري) وطريقة الدفع، ودوس <b>التالي ←</b>.','Fill in the supplier details (all optional) and payment method, then tap <b>Next →</b>.'),
+     B('دوس <b>+ إضافة صنف</b> أو <b>📷 سكان كود الصنف</b>.','Tap <b>+ Add item</b> or <b>📷 Scan item code</b>.'),
+     PH?B('اكتب الاسم والكمية وسعر الشراء وسعر البيع وتاريخ الصلاحية.','Type the name, quantity, cost, selling price and expiry date.'):B('اكتب الاسم والألوان والمقاسات والكمية وسعر الشراء وسعر البيع.','Type the name, colors, sizes, quantity, cost and selling price.'),
+     B('دوس <b>حفظ الشراء</b>.','Tap <b>Save purchase</b>.')],
+  tips:[B('لو اشتريت بالآجل اختار <b>آجل (على حساب المورد)</b>، وهيظهر في صفحة الموردين.','If you bought on credit choose <b>Credit (owed to supplier)</b>; it shows on the Suppliers page.')]},
+ ret:{t:B('مرتجع / استبدال','Return / exchange'),
+  d:B('رجوع صنف من عميل أو استبداله بصنف تاني.','A customer brings an item back or swaps it.'),
+  s:[B('اكتب رقم الفاتورة أو موبايل/اسم العميل، أو اعمل scan لباركود الإيصال.','Type the invoice number, customer phone or name, or scan the receipt barcode.'),
+     B('اختار الفاتورة، وحدّد القطع اللي راجعة.','Pick the invoice and mark the pieces coming back.'),
+     B('لو استبدال، ضيف الصنف الجديد. التطبيق بيحسب الفرق.','For an exchange, add the new item. The app works out the difference.'),
+     B('سجّل المرتجع. المخزون بيرجع لوحده.','Save the return. Stock goes back up by itself.')]},
+ sinv:{t:B('فواتير البيع','Sales invoices'),d:B('كل فواتير البيع، تقدر تفلترها بالتاريخ.','All sales invoices, filtered by date.'),
+  s:[B('اختار الفترة: النهارده، امبارح، آخر 7 أيام، الشهر ده أو فترة محددة.','Choose the period: today, yesterday, last 7 days, this month or a custom range.'),B('دوس على فاتورة تشوفها، تطبعها، تبعتها واتساب أو تعمل منها مرتجع.','Tap an invoice to see, print, WhatsApp it or start a return.')]},
+ pinv:{t:B('فواتير الشراء','Purchase invoices'),d:B('كل فواتير الشراء من الموردين.','All purchase invoices from suppliers.'),
+  s:[B('اختار الفترة اللي عايزها.','Choose the period.'),B('دوس على فاتورة تشوف تفاصيلها أو تعدّلها.','Tap an invoice to see or edit it.')]},
+ plan:{t:B('الطلبات','Orders'),d:B('النواقص اللي العملاء طلبوها، والطلبات المقترحة لما المخزون يقرّب يخلص.','Shortages customers asked for, and suggested orders when stock runs low.'),
+  s:[B('تحت <b>النواقص</b> دوس <b>+ إضافة</b> وسجّل الصنف المطلوب.','Under <b>Shortages</b> tap <b>+ Add</b> to note an item customers want.'),
+     B('الطلبات المقترحة بتظهر لوحدها حسب معدل البيع ومدة التوريد.','Suggested orders appear by themselves from the sales rate and lead time.'),
+     B('بعد ما تطلب، دوس <b>تم الطلب من المورد</b>.','After ordering, tap <b>Ordered from supplier</b>.'),
+     B('ابعت القايمة للمورد واتساب.','Send the list to your supplier on WhatsApp.')]},
+ cust:{t:B('العملاء والديون','Customers & debts'),d:B('العملاء اللي عليهم فلوس، وتحصيل الديون.','Customers who owe money, and collecting payments.'),
+  s:[B('دوس <b>+ عميل جديد</b> لإضافة عميل، أو بيتضاف لوحده لما تبيع له آجل.','Tap <b>+ New customer</b>, or they are added by themselves when you sell on credit.'),
+     B('دوس على العميل تشوف حسابه.','Tap a customer to see their account.'),
+     B('دوس <b>💵 تحصيل دفعة</b> لما يدفع جزء أو كل اللي عليه.','Tap <b>💵 Collect payment</b> when they pay part or all of it.'),
+     B('دوس <b>تذكير واتساب</b> لتفكيره بالمبلغ.','Tap <b>WhatsApp reminder</b> to remind them of the balance.')]},
+ sup:{t:B('الموردين','Suppliers'),d:B('الموردين وحساب كل واحد، والفلوس اللي عليك ليهم.','Suppliers, each one\'s account, and what you owe them.'),
+  s:[B('المورد بيتضاف لوحده لما تسجّل فاتورة شراء باسمه.','A supplier is added by itself when you save a purchase with their name.'),B('دوس على المورد تشوف فواتيره وحسابه.','Tap a supplier to see their invoices and balance.'),B('سجّل الدفعات اللي بتدفعها له.','Record the payments you make to them.')]},
+ exp:{t:B('المصروفات والأرباح','Expenses & profit'),d:B('تسجيل مصروفات المحل وحساب صافي ربح الشهر.','Record shop expenses and see the month\'s net profit.'),
+  s:[B('اختار <b>نوع المصروف</b> (إيجار، كهرباء…) واكتب المبلغ.','Choose the <b>Expense type</b> (rent, electricity…) and type the amount.'),B('دوس <b>حفظ المصروف</b>.','Tap <b>Save expense</b>.'),B('تحت هتلاقي المبيعات وتكلفة البضاعة ومجمل وصافي الربح للشهر.','Below you see sales, cost of goods, gross and net profit for the month.')]},
+ hist:{t:B('السجل','History'),d:B('كل العمليات: بيع، مرتجع وشراء.','Every transaction: sales, returns and purchases.'),
+  s:[B('اختار النوع من الفلتر فوق.','Pick a type with the filter at the top.'),B('دوس على عملية تشوف تفاصيلها.','Tap a transaction to see its details.')]},
+ stock:{t:B('المخزون','Stock'),d:B('كل الأصناف والكميات وقيمة المخزون، والتقارير والجرد.','All items, quantities and stock value, plus reports and stock counts.'),
+  s:[B('ابحث عن صنف أو فلتر: تحت حد الطلب، نفد، راكد.','Search an item or filter: below reorder, out of stock, stale.'),
+     B('دوس على صنف تعدّل سعره أو بياناته، أو تطبع ملصق الباركود.','Tap an item to edit its price or details, or print barcode labels.'),
+     B('<b>📊 التقارير</b>: المبيعات والأرباح وأكتر الأصناف بيعًا.','<b>📊 Reports</b>: sales, profit and best sellers.'),
+     B('<b>📋 جرد بالـ scan</b>: اعمل scan للبضاعة وقارن بالمخزون.','<b>📋 Stock count</b>: scan the goods and compare with stock.')],
+  tips:PH?[B('<b>⏳ الصلاحية</b> بتوريك الأدوية اللي صلاحيتها قرّبت تخلص.','<b>⏳ Expiry</b> shows medicines that expire soon.')]:[B('<b>🏷 العروض</b> لعمل خصومات على أصناف.','<b>🏷 Offers</b> to put items on sale.')]},
+ settings:{t:B('الإعدادات','Settings'),d:B('اسم المحل واللغة، التسعير، الإيصال، المستخدمين، المزامنة والنسخ الاحتياطي.','Shop name and language, pricing, receipt, users, sync and backup.'),
+  s:[B('غيّر اسم المحل واللغة من أول الإعدادات.','Change the shop name and language at the top.'),B('حدّد <b>هامش الربح العام %</b> والتقريب.','Set the <b>Global profit margin %</b> and rounding.'),B('دوس <b>حفظ الإعدادات</b>.','Tap <b>Save settings</b>.'),B('احفظ نسخة احتياطية كل فترة.','Save a backup from time to time.')]},
+ more:{t:B('المزيد','More'),d:B('الصفحات اللي مش على الشريط اللي تحت.','The pages that are not on the bottom bar.'),
+  s:[B('دوس على أي صفحة تفتحها.','Tap a page to open it.'),B('دوس <b>اختار زراير الشريط</b> لاختيار الصفحات اللي على الشريط.','Tap <b>Choose the bar buttons</b> to pick the pages on the bar.')]}
+};
+const F=[
+ {c:'sell',q:B('أبيع إزاي؟','How do I make a sale?'),k:'بيع فاتورة sell sale',s:S.sell.s},
+ {c:'sell',q:B('أبيع بالآجل إزاي؟','How do I sell on credit?'),k:'اجل دين credit debt',s:[B('في صفحة البيع ضيف الأصناف.','On the Sell page add the items.'),B('اكتب اسم العميل (وموبايله).','Type the customer name (and phone).'),B('اختار طريقة الدفع <b>آجل</b>، واكتب لو دفع جزء.','Choose <b>Credit</b>, and type any amount paid now.'),B('دوس <b>حفظ البيع</b>. المبلغ بيتسجل على العميل في صفحة العملاء.','Tap <b>Save sale</b>. The balance goes to the customer on the Customers page.')]},
+ {c:'sell',q:B('أطبع الإيصال أو أبعته واتساب إزاي؟','How do I print or WhatsApp the receipt?'),k:'ايصال طباعة receipt print whatsapp',s:[B('بعد حفظ البيع الإيصال بيظهر لوحده (لو مفعّل في الإعدادات).','After saving, the receipt opens by itself (if turned on in Settings).'),B('دوس <b>طباعة / PDF</b> أو <b>واتساب</b>.','Tap <b>Print / PDF</b> or <b>WhatsApp</b>.'),B('لفاتورة قديمة: افتح <b>فواتير البيع</b> ودوس عليها.','For an older invoice: open <b>Sales invoices</b> and tap it.')]},
+ {c:'buy',q:B('أدخّل بضاعة جديدة للمخزون إزاي؟','How do I add new goods to stock?'),k:'شراء بضاعة صنف جديد buy add item',s:S.buy.s},
+ {c:'ret',q:B('العميل رجّع حاجة، أعمل إيه؟','A customer returned something. What do I do?'),k:'مرتجع استبدال return exchange',s:S.ret.s},
+ {c:'cust',q:B('أسجّل إن العميل دفع جزء من دينه إزاي؟','How do I record a customer paying their debt?'),k:'تحصيل دفعة دين collect payment debt',s:[B('افتح <b>العملاء</b> ودوس على العميل.','Open <b>Customers</b> and tap the customer.'),B('دوس <b>💵 تحصيل دفعة</b> واكتب المبلغ.','Tap <b>💵 Collect payment</b> and type the amount.'),B('سجّل. الباقي عليه بيتحدّث.','Save. Their balance updates.')]},
+ {c:'stock',q:B('أعدّل سعر بيع صنف إزاي؟','How do I change an item\'s price?'),k:'سعر تعديل price edit',s:[B('افتح <b>المخزون</b> وابحث عن الصنف.','Open <b>Stock</b> and find the item.'),B('دوس عليه ثم <b>تعديل الصنف</b>.','Tap it, then <b>Edit item</b>.'),B('غيّر السعر واحفظ.','Change the price and save.')],tips:[B('لتغيير كل الأسعار مرة واحدة استخدم <b>هامش الربح العام</b> في الإعدادات.','To change all prices at once, use the <b>Global profit margin</b> in Settings.')]},
+ {c:'stock',q:B('أعرف الأصناف اللي قرّبت تخلص إزاي؟','How do I see items that are running low?'),k:'نفد حد الطلب ناقص low out reorder',s:[B('افتح <b>المخزون</b> واختار <b>تحت حد الطلب</b> أو <b>نفد</b>.','Open <b>Stock</b> and choose <b>Below reorder</b> or <b>Out of stock</b>.'),B('أو افتح <b>الطلبات</b> للطلبات المقترحة.','Or open <b>Orders</b> for suggested orders.')]},
+ {c:'stock',q:B('أعمل جرد إزاي؟','How do I do a stock count?'),k:'جرد scan count',s:[B('افتح <b>المخزون</b> ودوس <b>📋 جرد بالـ scan</b>.','Open <b>Stock</b> and tap <b>📋 Stock count</b>.'),B('اعمل scan لكل قطعة.','Scan every piece.'),B('قارن الفرق بالمخزون وأكّد التعديل.','Compare with stock and confirm the changes.')]},
+ {c:'exp',q:B('أعرف ربحي في الشهر إزاي؟','How do I see my monthly profit?'),k:'ربح مكسب profit',s:[B('افتح <b>المصروفات</b>.','Open <b>Expenses</b>.'),B('تحت هتلاقي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح.','Below you see sales, cost of goods, expenses and net profit.'),B('للتفاصيل افتح <b>المخزون › 📊 التقارير</b>.','For details open <b>Stock › 📊 Reports</b>.')]},
+ {c:'plan',q:B('عميل طلب حاجة مش موجودة، أسجّلها فين؟','A customer asked for something I don\'t have. Where do I note it?'),k:'نواقص shortage',s:[B('افتح <b>الطلبات</b>.','Open <b>Orders</b>.'),B('تحت <b>النواقص</b> دوس <b>+ إضافة</b> واكتب الصنف.','Under <b>Shortages</b> tap <b>+ Add</b> and type the item.'),B('ابعت القايمة للمورد.','Send the list to your supplier.')]},
+ {c:'settings',q:B('أشغّل التطبيق على أكتر من موبايل إزاي؟','How do I use the app on more than one phone?'),k:'مزامنة sync موبايل',s:[B('افتح <b>الإعدادات</b> ودوس <b>المزامنة بين الموبايلات</b>.','Open <b>Settings</b> and tap <b>Sync between phones</b>.'),B('على الموبايل الأول اختار <b>إنشاء محل جديد</b> وابعت كود الانضمام.','On the first phone choose <b>Create a new shop</b> and share the join code.'),B('على الموبايل التاني اختار <b>انضمام لمحل موجود</b> واكتب الكود.','On the second phone choose <b>Join an existing shop</b> and type the code.')]},
+ {c:'settings',q:B('أضيف موظف بصلاحيات محدودة إزاي؟','How do I add an employee with limited access?'),k:'مستخدم موظف صلاحيات user employee',s:[B('افتح <b>الإعدادات › المستخدمون والصلاحيات</b>.','Open <b>Settings › Users and permissions</b>.'),B('ضيف المالك الأول، وبعدين الموظف.','Add the owner first, then the employee.'),B('اختار الحاجات اللي مسموح له بيها.','Choose what they are allowed to do.')]},
+ {c:'settings',q:B('أعمل نسخة احتياطية إزاي؟','How do I back up my data?'),k:'نسخة احتياطية backup restore',s:[B('افتح <b>الإعدادات</b>.','Open <b>Settings</b>.'),B('جنب <b>حفظ نسخة احتياطية</b> دوس <b>حفظ</b>. الملف بيتحفظ في مجلد التنزيلات.','Next to <b>Save a backup</b> tap <b>Save</b>. The file goes to Downloads.'),B('للاسترجاع دوس <b>استرجاع</b> واختار الملف.','To restore, tap <b>Restore</b> and choose the file.')]},
+ {c:'settings',q:B('أغيّر لغة التطبيق إزاي؟','How do I change the language?'),k:'لغة english عربي language',s:[B('افتح <b>الإعدادات</b>.','Open <b>Settings</b>.'),B('تحت <b>لغة التطبيق</b> اختار العربية أو English.','Under <b>App language</b> choose العربية or English.')]},
+ {c:'',q:B('أتنقّل بين الصفحات إزاي؟','How do I move between pages?'),k:'تنقل سحب swipe',s:[B('دوس على الصفحة في الشريط اللي تحت، أو اسحب الشاشة يمين وشمال.','Tap a page on the bottom bar, or swipe left and right.'),B('زرار البيت المدوّر فوق بيرجّعك للرئيسية.','The round house button at the top takes you Home.'),B('الصفحات اللي مش على الشريط موجودة في <b>المزيد</b>.','Pages that are not on the bar are in <b>More</b>.')]}
+];
+if(PH){
+ F.push({c:'stock',q:B('أعرف الأدوية اللي صلاحيتها قرّبت تخلص إزاي؟','How do I see medicines close to expiry?'),k:'صلاحية expiry',s:[B('افتح <b>المخزون</b> ودوس <b>⏳ الصلاحية</b>.','Open <b>Stock</b> and tap <b>⏳ Expiry</b>.'),B('هتلاقي الأدوية مترتبة حسب أقرب تاريخ.','Medicines are listed by the nearest date.'),B('عدد الأيام اللي بينبّهك قبلها بيتغيّر من الإعدادات.','How early you are warned is set in Settings.')]});
+ F.push({c:'cust',q:B('أبيع على تأمين أو شركة متعاقدة إزاي؟','How do I sell on insurance or a contract company?'),k:'تأمين تعاقد insurance',s:[B('افتح <b>العملاء › 🏥 التأمين والتعاقدات</b> وضيف الشركة ونسبتها.','Open <b>Customers › 🏥 Insurance &amp; contracts</b> and add the company and its share.'),B('في البيع اختار الشركة. التطبيق بيحسب اللي العميل يدفعه.','When selling, choose the company. The app works out what the customer pays.'),B('تقدر تصوّر الروشتة وتكتب اسم الدكتور.','You can photograph the prescription and type the doctor\'s name.')]});
+}
+window.MKHELP={screens:S,faq:F};
+})();
+Object.assign(window.MKCFG,{
+ home:()=>{if(page==='home')return false;go('home');return true},
+ help:{name:{en:'the app',ar:'التطبيق'},at:'#bSearch',homeCls:'ib',
+  cur:()=>page,
+  lang:()=>EN?'en':'ar',
+  settings:{find:'#tLang',root:'#sheet',after:'.top'}}
+});
+</script>
+<!-- mkhelp:start · shared help: round Home and ? buttons in the top bar, a help pop-up for the screen you are on, and a FAQ page with search (opened from Settings). Same block in every app; configure through MKCFG.help, write the content in window.MKHELP. -->
+<style>
+.mkh-hb:not(#mk-z){display:inline-grid!important;place-items:center;padding:0!important;cursor:pointer;flex:none;font:inherit}
+/* four round buttons have to fit next to the title on a small phone */
+.mkh-row:not(#mk-z):not(#mk-z){gap:6px!important;column-gap:6px!important}
+.mkh-row>.mk-hbtn:not(#mk-z):not(#mk-z):not(#mk-z),.mkh-row>.ib:not(#mk-z):not(#mk-z):not(#mk-z){width:42px!important;height:42px!important;min-width:42px!important;margin-inline:0!important}
+.mkh-row>.mk-hbtn svg{width:21px;height:21px}
+@media (max-width:379px){.mkh-row:not(#mk-z):not(#mk-z){gap:4px!important;column-gap:4px!important}.mkh-row>.mk-hbtn:not(#mk-z):not(#mk-z):not(#mk-z),.mkh-row>.ib:not(#mk-z):not(#mk-z):not(#mk-z){width:40px!important;height:40px!important;min-width:40px!important}.mkh-bar .mk-title:not(#mk-z):not(#mk-z):not(#mk-z),.mkh-bar h1:not(#mk-z):not(#mk-z):not(#mk-z){font-size:clamp(19px,5.9vw,32px)!important}}
+.mkh-bar .mk-title:not(#mk-z):not(#mk-z),.mkh-bar h1:not(#mk-z):not(#mk-z){font-size:clamp(21px,6.6vw,32px)!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkh-bar.mk-glass .mk-title:not(#mk-z):not(#mk-z),.mkh-bar.mk-glass h1:not(#mk-z):not(#mk-z){font-size:min(25px,6.2vw)!important}
+.mkh-hb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkh-hb.on:not(#mk-z):not(#mk-z):not(#mk-z){background:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)))!important;color:var(--mk-on,var(--on,var(--on-accent,#fff)))!important;border-color:transparent!important}
+.mkh-pop{position:fixed;inset:0;z-index:2147483001;background:color-mix(in srgb,var(--mk-bg,var(--bg,#f1f4f9)) 40%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}.mkh-pop[hidden]{display:none}
+.mkh-box{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:560px;margin:0 auto;max-height:min(80vh,680px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--mk-card,var(--card,#fff));color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));border:1px solid var(--mk-line,var(--line,#e0e6ef));border-radius:28px;padding:8px 16px 16px;box-shadow:0 24px 60px rgba(4,12,30,.35),0 6px 16px rgba(4,12,30,.18);font:inherit;text-align:start}
+.mkh-t{display:flex;align-items:center;gap:12px;padding:8px 0 2px;position:sticky;top:-8px;background:inherit;z-index:1}
+.mkh-t h2{flex:1;min-width:0;margin:0;font-size:21px;line-height:1.25;font-weight:800}
+.mkh-ic:not(#mk-z){width:44px;height:44px;min-width:0;max-width:none;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--mk-tint,var(--tint,var(--soft,#dce7f8)));color:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)))}
+.mkh-ic svg,.mkh-x svg,.mkh-set svg,.mkh-srch svg,.mkh-q svg,.mkh-rel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkh-x{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+.mkh-x:active,.mkh-rel button:active{background:var(--mk-soft,color-mix(in srgb,currentColor 9%,transparent))}
+[dir=rtl] .mkh-x.bk svg,[dir=rtl] .mkh-rel .mkh-go svg{transform:scaleX(-1)}
+.mkh-d{color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))));font-size:15px;line-height:1.6;margin:8px 2px 14px}
+.mkh-sub{font-size:13px;font-weight:700;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))));margin:18px 2px 10px}
+.mkh-steps{list-style:none;counter-reset:mkh;margin:0;padding:0;display:grid;gap:12px}
+.mkh-steps li{counter-increment:mkh;display:flex;gap:12px;align-items:flex-start;line-height:1.55;font-size:15px}
+.mkh-steps li::before{content:counter(mkh);flex:none;width:28px;height:28px;margin-top:-2px;border-radius:50%;background:var(--mk-tint,var(--tint,var(--soft,#dce7f8)));color:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)));display:grid;place-items:center;font-weight:800;font-size:14px}
+.mkh-tips{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.mkh-tips li{position:relative;padding-inline-start:18px;line-height:1.55;font-size:14px;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))))}
+.mkh-tips li::before{content:'';position:absolute;inset-inline-start:4px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)))}
+.mkh-rel{display:grid;gap:4px;margin:0 -6px}
+.mkh-rel button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:600;text-align:start;padding:8px 10px;border-radius:14px;cursor:pointer}
+.mkh-rel button>span{flex:1}.mkh-rel .mkh-go{color:var(--mk-mute,var(--mute,#55647c));display:grid}
+.mkh-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;min-height:50px;border-radius:999px;border:0;background:var(--mk-tint,var(--tint,var(--soft,#dce7f8)));color:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)));font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.mkh-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkh-page{position:fixed;inset:0;z-index:2147482990;background:var(--mk-bg,var(--bg,#f1f4f9));color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));overflow:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom));text-align:start;font:inherit}
+.mkh-page[hidden]{display:none}
+.mkh-top{position:sticky;top:0;z-index:2;background:var(--mk-bg,var(--bg,#f1f4f9));padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.mkh-tr{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto}
+.mkh-tr h1{flex:1;min-width:0;margin:0;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.4px}
+.mkh-tr h1 small{display:block;font-size:14px;font-weight:600;letter-spacing:0;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))))}
+.mkh-srch{display:flex;align-items:center;gap:6px;max-width:720px;margin:12px auto 0;height:54px;box-sizing:border-box;border-radius:999px;background:var(--mk-card,var(--card,#fff));border:1px solid var(--mk-line,var(--line,#e0e6ef));padding:0 6px 0 16px;color:var(--mk-mute,var(--mute,#55647c))}
+[dir=rtl] .mkh-srch{padding:0 16px 0 6px}
+.mkh-srch input{flex:1;min-width:0;height:50px;border:0!important;background:none!important;box-shadow:none!important;outline:0;font:inherit;font-size:16px;color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));padding:0;margin:0}
+.mkh-srch input::-webkit-search-cancel-button{display:none}
+.mkh-chips{display:flex;gap:8px;overflow-x:auto;max-width:720px;margin:12px auto 0;padding:0 0 2px;scrollbar-width:none}.mkh-chips::-webkit-scrollbar{display:none}
+.mkh-chips button{flex:none;border:1px solid var(--mk-line,var(--line,#e0e6ef));background:var(--mk-card,var(--card,#fff));color:inherit;border-radius:999px;padding:0 16px;min-height:40px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.mkh-chips button.on{background:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)));color:var(--mk-on,var(--on,var(--on-accent,#fff)));border-color:transparent}
+.mkh-list{max-width:720px;margin:6px auto 0;padding:0 12px;display:grid;gap:10px}
+.mkh-list .mkh-sub{margin:14px 6px 2px}
+.mkh-q{background:var(--mk-card,var(--card,#fff));border:1px solid var(--mk-line,var(--line,#e0e6ef));border-radius:20px;overflow:hidden}
+.mkh-q summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;box-sizing:border-box;cursor:pointer;font-weight:700;font-size:16px;line-height:1.4}
+.mkh-q summary::-webkit-details-marker{display:none}
+.mkh-q summary .mkh-ic:not(#mk-z){width:38px;height:38px}.mkh-q summary .mkh-ic svg{width:20px;height:20px}
+.mkh-q summary>span:not(.mkh-ic){flex:1;min-width:0}
+.mkh-q summary .mkh-ch{flex:none;display:grid;color:var(--mk-mute,var(--mute,#55647c));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.mkh-q[open] summary .mkh-ch{transform:rotate(180deg)}
+.mkh-a{padding:2px 16px 18px}
+.mkh-a .mkh-d{margin-top:0}
+.mkh-q[open] .mkh-a{animation:mkhIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes mkhIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mkh-none{text-align:center;padding:40px 20px;color:var(--mk-mute,var(--mute,#55647c));line-height:1.6}
+.mkh-page mark,.mkh-pop mark{background:color-mix(in srgb,var(--mk-acc,var(--acc,#0d3b8c)) 22%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.mkh-set:not(#mk-z){display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border-radius:20px;border:1px solid var(--mk-line,var(--line,#e0e6ef));background:var(--mk-card,var(--card,#fff));color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));font:inherit;text-align:start;cursor:pointer;min-height:68px;box-shadow:none}
+.mkh-set>span:not(.mkh-ic){flex:1;min-width:0}.mkh-set b{display:block;font-size:16px}.mkh-set small{display:block;margin-top:2px;font-size:13px;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))))}
+.mkh-set .mkh-go{color:var(--mk-mute,var(--mute,#55647c));display:grid}[dir=rtl] .mkh-set .mkh-go svg{transform:scaleX(-1)}
+.mkh-set:active{transform:scale(.99)}
+</style>
+<script>
+(function(){'use strict';
+const C=window.MKCFG||{},H=C.help;if(!H)return;
+const D=document,R=D.documentElement,q=(s,r)=>(r||D).querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ar=()=>H.lang?H.lang()==='ar':getComputedStyle(R).direction==='rtl';
+const L=o=>o==null?'':typeof o==='string'?o:(ar()?(o.ar!=null?o.ar:o.en):(o.en!=null?o.en:o.ar))||'';
+const T=(en,a)=>ar()?a:en;
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.5 9.2V20h4.6v-5.6h3.8V20h4.6V9.2"/></svg>',
+ help:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4"/><path d="M12 17.4h.01" stroke-width="2.8"/></svg>',
+ x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+ search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+ down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+ go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+ book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg>'
+};
+const M=()=>window.MKHELP||{screens:{},faq:[]};
+/* the text here is already in the right language: keep the apps' own translators away from it */
+const noTr=el=>{el.setAttribute('translate','no');el.setAttribute('data-notr','');el.classList.add('notr')};
+const haptic=k=>{try{if(window.MK&&MK.haptic)MK.haptic(k||'tap')}catch(e){}};
+
+/* ---------- round buttons in the top bar: Home (if the app wants it) and ? ---------- */
+let hb=null,qb=null;
+function mkBtn(id,ic,label,cls){const b=D.createElement('button');b.type='button';b.id=id;noTr(b);b.className='mk-hbtn mkh-hb'+(cls?' '+cls:'');b.innerHTML=ic;b.setAttribute('aria-label',label);return b}
+function placeBtns(){const at=H.at&&q(H.at);if(!at)return;
+ if(H.home&&(!hb||!hb.isConnected)){hb=q('#mkhHome')||mkBtn('mkhHome',I.home,T('Home','الرئيسية'),H.homeCls);hb.addEventListener('click',()=>{haptic('tick');H.home.go();setTimeout(sync,60)});}
+ if(!qb||!qb.isConnected){qb=q('#mkhHelp')||mkBtn('mkhHelp',I.help,T('Help for this screen','مساعدة للشاشة دي'),H.homeCls);qb.addEventListener('click',()=>{haptic('tap');openHelp(qb)});}
+ if(hb&&hb.nextElementSibling!==qb)at.parentNode.insertBefore(hb,at);
+ if(qb.nextElementSibling!==at)at.parentNode.insertBefore(qb,at);
+ if(hb&&hb.parentNode!==at.parentNode)at.parentNode.insertBefore(hb,qb);
+ at.parentNode.classList.add('mkh-row');const bar=at.closest('.mk-appbar')||at.closest('header');if(bar)bar.classList.add('mkh-bar');
+ sync()}
+function sync(){
+ /* first-run screens (language pick…) have no top buttons */
+ if(H.hide){const h=!!H.hide();[hb,qb].forEach(x=>{if(x&&x.hidden!==h){x.hidden=h;if(h)x.style.setProperty('display','none','important');else x.style.removeProperty('display')}})}
+ if(hb&&H.home.on){const on=!!H.home.on();if(hb.classList.contains('on')!==on){hb.classList.toggle('on',on);if(on)hb.setAttribute('aria-current','page');else hb.removeAttribute('aria-current')}}
+ if(hb){const w=T('Home','الرئيسية');if(hb.getAttribute('aria-label')!==w)hb.setAttribute('aria-label',w)}
+ if(qb){const w=T('Help for this screen','مساعدة للشاشة دي');if(qb.getAttribute('aria-label')!==w)qb.setAttribute('aria-label',w)}}
+const later=()=>setTimeout(()=>{placeBtns();sync();setCard()},60);
+['click','popstate','hashchange','touchend'].forEach(ev=>window.addEventListener(ev,later,{passive:true}));
+
+/* ---------- pop-up that grows from the button, centred on the screen ---------- */
+const STACK=[];
+function makePop(label){const box=D.createElement('div');box.className='mkh-pop';noTr(box);box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',label);
+ const panel=D.createElement('div');panel.className='mkh-box';box.appendChild(panel);D.body.appendChild(box);
+ const P={box,panel,from:null,anim:null,closing:false,kind:'pop'};
+ const run=open=>{if(P.anim)P.anim.forEach(a=>a.cancel());if(RM.matches||!panel.animate)return Promise.resolve();
+  const b=(P.from&&P.from.isConnected?P.from:panel).getBoundingClientRect(),p=panel.getBoundingClientRect(),cx=b.left+b.width/2-p.left,cy=b.top+b.height/2-p.top,r=Math.max(8,Math.min(b.width,b.height)/2),
+   Rr=Math.hypot(Math.max(Math.abs(cx),Math.abs(p.width-cx)),Math.max(Math.abs(cy),Math.abs(p.height-cy)))+8,c0=`circle(${r}px at ${cx}px ${cy}px)`,c1=`circle(${Rr}px at ${cx}px ${cy}px)`,k=open?[c0,c1]:[c1,c0],d=open?380:260;
+  P.anim=[panel.animate([{clipPath:k[0],opacity:open?.6:1},{clipPath:k[1],opacity:open?1:.4}],{duration:d,easing:open?'cubic-bezier(.2,.9,.25,1)':'cubic-bezier(.4,0,.8,.4)',fill:'both'}),box.animate([{opacity:open?0:1},{opacity:open?1:0}],{duration:d,easing:'ease',fill:'both'})];
+  return P.anim[0].finished.catch(()=>{})};
+ P.open=from=>{hookBack();P.from=from||null;P.closing=false;box.hidden=false;D.body.style.overflow='hidden';if(!STACK.includes(P))STACK.push(P);panel.scrollTop=0;
+  run(true).then(()=>{if(P.anim&&!P.closing){P.anim.forEach(a=>a.cancel());P.anim=null}})};
+ P.close=()=>{if(box.hidden||P.closing)return;P.closing=true;const i=STACK.indexOf(P);if(i>=0)STACK.splice(i,1);const a=D.activeElement;if(a&&box.contains(a))a.blur();
+  run(false).then(()=>{box.hidden=true;P.closing=false;if(!STACK.length)D.body.style.overflow='';if(P.anim){P.anim.forEach(a=>a.cancel());P.anim=null}})};
+ box.addEventListener('click',e=>{if(e.target===box)P.close()});
+ box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();P.close()}});
+ return P}
+/* Android back (and Escape) closes the top help layer first */
+function hookBack(){if(!window.MK||MK.__mkh)return;const ob=MK.back;MK.back=function(){const p=STACK[STACK.length-1];if(p){p.close();return true}return ob?ob.apply(this,arguments):false};MK.__mkh=1}
+D.addEventListener('keydown',e=>{if(e.key==='Escape'&&STACK.length){e.preventDefault();STACK[STACK.length-1].close()}});
+
+/* ---------- help for the screen you are on ---------- */
+let HP=null;
+const stepsHtml=s=>s&&s.length?`<ol class="mkh-steps">${s.map(x=>`<li><span>${L(x)}</span></li>`).join('')}</ol>`:'';
+const tipsHtml=s=>s&&s.length?`<ul class="mkh-tips">${s.map(x=>`<li>${L(x)}</li>`).join('')}</ul>`:'';
+function curKey(){let k='';try{k=H.cur?H.cur():''}catch(e){}const S=M().screens||{};return S[k]?k:(S._?'_':k)}
+function openHelp(btn){const S=M().screens||{},k=curKey(),s=S[k]||{t:T('Help','مساعدة'),d:T('Open the questions and answers to learn how to use the app.','افتح الأسئلة والأجوبة عشان تعرف تستخدم التطبيق إزاي.')};
+ if(!HP){HP=makePop(T('Help','مساعدة'));HP.panel.addEventListener('click',e=>{const b=e.target.closest('[data-mkh]');if(!b)return;const a=b.dataset.mkh;
+  if(a==='close')HP.close();else if(a==='faq'){HP.close();openFaq({cat:HP.k})}else if(a==='q'){HP.close();openFaq({open:+b.dataset.i})}})}
+ HP.k=k;const rel=(M().faq||[]).map((f,i)=>[f,i]).filter(([f])=>f.c===k).slice(0,5);
+ HP.panel.innerHTML=`<div class="mkh-t"><span class="mkh-ic">${I.help}</span><h2>${E(L(s.t))}</h2><button type="button" class="mkh-x" data-mkh="close" aria-label="${E(T('Close','إغلاق'))}">${I.x}</button></div>`+
+  (s.d?`<p class="mkh-d">${L(s.d)}</p>`:'')+
+  (s.s&&s.s.length?`<div class="mkh-sub">${E(T('How to use it','إزاي تستخدمها'))}</div>${stepsHtml(s.s)}`:'')+
+  (s.tips&&s.tips.length?`<div class="mkh-sub">${E(T('Good to know','حاجات مفيدة'))}</div>${tipsHtml(s.tips)}`:'')+
+  (rel.length?`<div class="mkh-sub">${E(T('Common questions','أسئلة شائعة'))}</div><div class="mkh-rel">${rel.map(([f,i])=>`<button type="button" data-mkh="q" data-i="${i}"><span>${E(L(f.q))}</span><i class="mkh-go">${I.go}</i></button>`).join('')}</div>`:'')+
+  `<button type="button" class="mkh-btn" data-mkh="faq">${I.book}${E(T('All questions (FAQ)','كل الأسئلة (FAQ)'))}</button>`;
+ HP.box.setAttribute('aria-label',L(s.t));HP.open(btn)}
+
+/* ---------- FAQ page: search, filter by screen, answers with numbered steps ---------- */
+const N=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u0300-\u036f]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+let FP=null,fCat='',fOpen=-1;
+function catsOf(){const S=M().screens||{},F=M().faq||[],seen=[];F.forEach(f=>{if(f.c&&!seen.includes(f.c))seen.push(f.c)});const cl=M().cats||{};return seen.map(c=>[c,L(cl[c])||L((S[c]||{}).t).split(' — ')[0]||c])}
+function mark(txt,words){let h=E(txt);if(!words.length)return h;const n=N(txt);/* highlight only when the plain text matches as-is */
+ words.forEach(w=>{if(w.length<2)return;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(re,'<mark>$1</mark>')});return n?h:E(txt)}
+function faqList(){const F=M().faq||[],inp=q('input',FP),qs=N(inp.value),words=qs?qs.split(' '):[],raw=inp.value.trim().split(/\s+/).filter(Boolean);
+ const hits=F.map((f,i)=>[f,i]).filter(([f])=>{if(fCat&&!qs&&f.c!==fCat)return false;if(!words.length)return true;
+  const hay=N([L(f.q),L(f.a),(f.s||[]).map(L).join(' '),L(f.k),L((M().cats||{})[f.c]),L(((M().screens||{})[f.c]||{}).t)].join(' '));return words.every(w=>hay.includes(w))});
+ const box=q('.mkh-list',FP);if(!hits.length){box.innerHTML=`<div class="mkh-none">${E(T('No answer matches that yet. Try other words, like the name of the screen or what you want to do.','مفيش إجابة بالكلام ده. جرّب كلمات تانية، زي اسم الشاشة أو اللي عايز تعمله.'))}</div>`;return}
+ const cats=catsOf(),groups=qs||fCat?[['',hits]]:cats.map(([c,n])=>[n,hits.filter(([f])=>f.c===c)]).concat([['',hits.filter(([f])=>!f.c)]]).filter(g=>g[1].length);
+ box.innerHTML=groups.map(([n,list])=>(n?`<div class="mkh-sub">${E(n)}</div>`:'')+list.map(([f,i])=>`<details class="mkh-q" data-i="${i}"${i===fOpen||(words.length&&hits.length<=2)?' open':''}><summary><span class="mkh-ic">${I.help}</span><span>${mark(L(f.q),raw)}</span><i class="mkh-ch">${I.down}</i></summary><div class="mkh-a">${f.a?`<p class="mkh-d">${L(f.a)}</p>`:''}${stepsHtml(f.s)}${f.tips?`<div class="mkh-sub">${E(T('Good to know','حاجات مفيدة'))}</div>${tipsHtml(f.tips)}`:''}</div></details>`).join('')).join('');
+ if(fOpen>=0){const d=q(`.mkh-q[data-i="${fOpen}"]`,box);if(d)setTimeout(()=>d.scrollIntoView({block:'start',behavior:'auto'}),30);fOpen=-1}}
+function chips(){const c=q('.mkh-chips',FP),cats=catsOf();c.innerHTML=`<button type="button" data-c=""${fCat?'':' class="on"'}>${E(T('All','الكل'))}</button>`+cats.map(([k,n])=>`<button type="button" data-c="${E(k)}"${fCat===k?' class="on"':''}>${E(n)}</button>`).join('');c.hidden=cats.length<2;
+ const on=q('button.on',c);if(on)setTimeout(()=>on.scrollIntoView({inline:'center',block:'nearest'}),30)}
+function openFaq(o){o=o||{};hookBack();
+ if(!FP){FP=D.createElement('div');FP.className='mkh-page';noTr(FP);FP.hidden=true;FP.setAttribute('role','dialog');FP.setAttribute('aria-modal','true');D.body.appendChild(FP);
+  FP.addEventListener('click',e=>{const b=e.target.closest('[data-mkh],[data-c]');if(!b)return;if(b.dataset.c!=null){fCat=b.dataset.c;haptic('tick');chips();faqList();FP.scrollTop=0;return}
+   const a=b.dataset.mkh;if(a==='close')F.close();else if(a==='clear'){const i=q('input',FP);i.value='';i.dispatchEvent(new Event('input'));i.focus()}});
+  FP.addEventListener('input',e=>{if(e.target.matches('input')){q('[data-mkh=clear]',FP).hidden=!e.target.value;faqList()}});
+  FP.addEventListener('toggle',e=>{if(e.target.open)haptic('tick')},true);
+  FP.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();F.close()}})}
+ const app=L(H.name)||D.title||'';
+ FP.setAttribute('aria-label',T('Questions and answers','الأسئلة والأجوبة'));
+ FP.innerHTML=`<div class="mkh-top"><div class="mkh-tr"><button type="button" class="mkh-x bk" data-mkh="close" aria-label="${E(T('Back','رجوع'))}">${I.back}</button><h1>FAQ<small>${E(T('How to do anything in ','إزاي تعمل أي حاجة في ')+app)}</small></h1></div>
+  <form class="mkh-srch" role="search" onsubmit="return false">${I.search}<input type="search" enterkeyhint="search" placeholder="${E(T('What do you want to do?','عايز تعمل إيه؟'))}" aria-label="${E(T('Search the questions','ابحث في الأسئلة'))}"><button type="button" class="mkh-x" data-mkh="clear" aria-label="${E(T('Clear','مسح'))}" hidden>${I.x}</button></form>
+  <div class="mkh-chips"></div></div><div class="mkh-list"></div>`;
+ fCat=o.cat&&(M().faq||[]).some(f=>f.c===o.cat)?o.cat:'';fOpen=o.open!=null?o.open:-1;if(fOpen>=0){const f=(M().faq||[])[fOpen];if(f)fCat=f.c||''}
+ chips();faqList();F.open()}
+const F={open(){FP.hidden=false;FP.scrollTop=0;D.body.style.overflow='hidden';if(!STACK.includes(F))STACK.push(F);
+  if(!RM.matches&&FP.animate){const x=getComputedStyle(R).direction==='rtl'?-44:44;FP.animate([{opacity:0,transform:`translateX(${x}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}},
+ close(){if(FP.hidden||F.closing)return;F.closing=true;const i=STACK.indexOf(F);if(i>=0)STACK.splice(i,1);const a=D.activeElement;if(a&&FP.contains(a))a.blur();
+  const done=()=>{FP.hidden=true;F.closing=false;if(!STACK.length)D.body.style.overflow=''};
+  if(RM.matches||!FP.animate)return done();const x=getComputedStyle(R).direction==='rtl'?-44:44;FP.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${x}px)`}],{duration:220,easing:'cubic-bezier(.4,0,.8,.4)'}).finished.then(done,done)}};
+
+/* ---------- FAQ button at the top of Settings ---------- */
+function setCard(){const st=H.settings;if(!st)return;const a=q(st.find);if(!a)return;const root=st.root?a.closest(st.root):a.parentElement;if(!root||q('.mkh-set',root))return;
+ const b=D.createElement('button');b.type='button';b.className='mkh-set';noTr(b);
+ b.innerHTML=`<span class="mkh-ic">${I.help}</span><span><b>FAQ</b><small>${E(T('Questions and answers: how to do anything in the app, step by step','أسئلة وأجوبة: إزاي تعمل أي حاجة في التطبيق خطوة بخطوة'))}</small></span><i class="mkh-go">${I.go}</i>`;
+ b.addEventListener('click',()=>{haptic('tap');openFaq({})});
+ const af=st.after&&q(st.after,root);if(af)af.after(b);else root.prepend(b)}
+let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;setCard();sync();if(!qb||!qb.isConnected||(hb&&!hb.isConnected))placeBtns()})}).observe(D.body,{childList:true,subtree:true});
+
+window.MKH={help:openHelp,faq:openFaq,sync};
+placeBtns();setCard();
+})();
+</script>
+<!-- mkhelp:end -->
 </body>
 </html>
